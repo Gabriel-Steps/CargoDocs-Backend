@@ -2,7 +2,7 @@ package com.company.cargoDocs.services;
 
 import com.company.cargoDocs.dtos.userDtos.GetUsersDto;
 import com.company.cargoDocs.dtos.userDtos.UpdateUserDto;
-import com.company.cargoDocs.exceptions.ResourceNotFoundException;
+import com.company.cargoDocs.exceptions.customExceptions.ResourceNotFoundException;
 import com.company.cargoDocs.models.User;
 import com.company.cargoDocs.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;

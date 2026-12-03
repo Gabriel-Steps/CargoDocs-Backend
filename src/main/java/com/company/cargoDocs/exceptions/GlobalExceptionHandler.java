@@ -1,5 +1,8 @@
 package com.company.cargoDocs.exceptions;
 
+import com.company.cargoDocs.exceptions.customExceptions.ResourceAlreadyExistsException;
+import com.company.cargoDocs.exceptions.customExceptions.InvalidStatusException;
+import com.company.cargoDocs.exceptions.customExceptions.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +19,22 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException exception) {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleAlreadyExists(
+            ResourceAlreadyExistsException exception) {
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidStatusException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidStatusChange(
+            InvalidStatusException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", exception.getMessage()));
     }
 
