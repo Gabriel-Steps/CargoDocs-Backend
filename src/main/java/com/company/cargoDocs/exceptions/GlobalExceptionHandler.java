@@ -1,8 +1,9 @@
 package com.company.cargoDocs.exceptions;
 
-import com.company.cargoDocs.exceptions.customExceptions.ResourceAlreadyExistsException;
-import com.company.cargoDocs.exceptions.customExceptions.InvalidStatusException;
-import com.company.cargoDocs.exceptions.customExceptions.ResourceNotFoundException;
+import com.company.cargoDocs.exceptions.customExceptions.*;
+import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceEmptyFileException;
+import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceFileTooLargeException;
+import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceInvalidFileTypeException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,6 +34,30 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidStatusException.class)
     public ResponseEntity<Map<String, String>> handleInvalidStatusChange(
             InvalidStatusException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceEmptyFileException.class)
+    public ResponseEntity<Map<String, String>> handleEmptyFile(
+            ResourceEmptyFileException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceInvalidFileTypeException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidFileType(
+            ResourceInvalidFileTypeException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceFileTooLargeException.class)
+    public ResponseEntity<Map<String, String>> handleFileTooLarge(
+            ResourceFileTooLargeException exception) {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", exception.getMessage()));
