@@ -1,10 +1,11 @@
 package com.company.cargoDocs.services;
 
-import com.company.cargoDocs.dtos.userDtos.CreateUserDto;
-import com.company.cargoDocs.dtos.userDtos.AccessResponseDto;
-import com.company.cargoDocs.dtos.userDtos.LoginUserDto;
+import com.company.cargoDocs.dtos.userDtos.request.CreateUserDto;
+import com.company.cargoDocs.dtos.userDtos.response.AccessResponseDto;
+import com.company.cargoDocs.dtos.userDtos.request.LoginUserDto;
+import com.company.cargoDocs.exceptions.customExceptions.authExceptions.ResourceInactiveUserLoginNotAllowedException;
 import com.company.cargoDocs.models.User;
-import com.company.cargoDocs.models.enums.Role;
+import com.company.cargoDocs.models.enums.UserStatus;
 import com.company.cargoDocs.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,11 +27,9 @@ public class AuthService {
 
     public AccessResponseDto create(CreateUserDto dto){
         User user = new User(
-                null,
                 dto.name(),
                 dto.email(),
-                passwordEncoder.encode(dto.password()),
-                Role.USER
+                passwordEncoder.encode(dto.password())
         );
 
         repository.save(user);
@@ -49,6 +48,12 @@ public class AuthService {
                         HttpStatus.UNAUTHORIZED,
                         "Email ou senha inválidos"
                 ));
+
+        if(user.getStatus() != UserStatus.ACTIVE)
+            throw new ResourceInactiveUserLoginNotAllowedException(
+                    "Usuário inativo não tem autorização de realizar login, indetificador do usuário " + user.getId()
+            );
+
         boolean passwordMatches = passwordEncoder.matches(
                 dto.password(),
                 user.getPassword()

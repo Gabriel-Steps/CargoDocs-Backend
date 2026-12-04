@@ -3,12 +3,16 @@ package com.company.cargoDocs.services;
 import com.company.cargoDocs.dtos.importProcessDtos.request.CreateImportProcessDto;
 import com.company.cargoDocs.dtos.importProcessDtos.request.UpdateImportProcessDto;
 import com.company.cargoDocs.dtos.importProcessDtos.response.ResponseImportProcessDto;
+import com.company.cargoDocs.dtos.importProcessHistoryDtos.request.CreateImportProcessHistoryDto;
 import com.company.cargoDocs.exceptions.customExceptions.ResourceAlreadyExistsException;
 import com.company.cargoDocs.exceptions.customExceptions.InvalidStatusException;
 import com.company.cargoDocs.exceptions.customExceptions.ResourceNotFoundException;
 import com.company.cargoDocs.models.ImportProcess;
+import com.company.cargoDocs.models.User;
+import com.company.cargoDocs.models.enums.ActionImportProcess;
 import com.company.cargoDocs.models.enums.ImportProcessStatus;
 import com.company.cargoDocs.repositories.ImportProcessRepository;
+import com.company.cargoDocs.repositories.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,13 +25,20 @@ import java.util.UUID;
 public class ImportProcessService {
 
     private final ImportProcessRepository importProcessRepository;
+    private final UserRepository userRepository;
+    private final ImportProcessHistoryService importProcessHistoryService;
 
-    public ImportProcessService(ImportProcessRepository importProcessRepository){
+    public ImportProcessService(
+            ImportProcessRepository importProcessRepository,
+            UserRepository userRepository,
+            ImportProcessHistoryService importProcessHistoryService){
         this.importProcessRepository = importProcessRepository;
+        this.userRepository = userRepository;
+        this.importProcessHistoryService = importProcessHistoryService;
     }
 
     @Transactional
-    public void create(CreateImportProcessDto dto){
+    public void create(CreateImportProcessDto dto, UUID userId){
         if(importProcessRepository.existsByProcessNumber(dto.processNumber()))
             throw new ResourceAlreadyExistsException(
                     "Esse número de processo já existe dentro do sistema: " + dto.processNumber()
@@ -42,6 +53,13 @@ public class ImportProcessService {
         );
 
         importProcessRepository.save(importProcess);
+
+        handleSaveHistory(
+                importProcess,
+                userId,
+                ActionImportProcess.CREATE,
+                "Usuário criou o processo de importação"
+        );
     }
 
     public ResponseImportProcessDto findById(UUID id){
@@ -68,7 +86,7 @@ public class ImportProcessService {
     }
 
     @Transactional
-    public void update(UpdateImportProcessDto dto, UUID id){
+    public void update(UUID userId, UpdateImportProcessDto dto, UUID id){
         ImportProcess importProcess = importProcessRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Nenhum processo de importação encontrado com esse identificador: " + id
@@ -76,10 +94,17 @@ public class ImportProcessService {
 
         importProcess.onUpdate(dto);
         importProcessRepository.save(importProcess);
+
+        handleSaveHistory(
+                importProcess,
+                userId,
+                ActionImportProcess.UPDATE,
+                "Usuário atualizou informações do processo de importação"
+        );
     }
 
     @Transactional
-    public void updateStatus(String status, UUID id){
+    public void updateStatus(String status, UUID id, UUID userId){
 
         ImportProcessStatus newStatus;
 
@@ -96,6 +121,13 @@ public class ImportProcessService {
 
         importProcess.updateStatus(newStatus);
         importProcessRepository.save(importProcess);
+
+        handleSaveHistory(
+                importProcess,
+                userId,
+                ActionImportProcess.UPDATE_STATUS,
+                "Usuário atualizou o status do processo de importação"
+        );
     }
 
     private ResponseImportProcessDto toResponse(ImportProcess entity) {
@@ -110,5 +142,22 @@ public class ImportProcessService {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+    }
+
+    private void handleSaveHistory(ImportProcess importProcess, UUID userId, ActionImportProcess action, String description){
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Nenhum usuário encontrado com esse identificador " + userId
+                ));
+
+        CreateImportProcessHistoryDto createImportProcessHistoryDto = new
+                CreateImportProcessHistoryDto(
+                importProcess,
+                user,
+                action,
+                description
+        );
+
+        importProcessHistoryService.create(createImportProcessHistoryDto);
     }
 }

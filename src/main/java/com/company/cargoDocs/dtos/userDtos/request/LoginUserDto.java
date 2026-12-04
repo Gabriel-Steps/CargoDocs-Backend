@@ -1,4 +1,4 @@
-package com.company.cargoDocs.dtos.userDtos;
+package com.company.cargoDocs.dtos.userDtos.request;
 
 import jakarta.validation.constraints.NotBlank;
 

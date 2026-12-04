@@ -1,9 +1,11 @@
 package com.company.cargoDocs.exceptions;
 
 import com.company.cargoDocs.exceptions.customExceptions.*;
+import com.company.cargoDocs.exceptions.customExceptions.authExceptions.ResourceInactiveUserLoginNotAllowedException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceEmptyFileException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceFileTooLargeException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceInvalidFileTypeException;
+import com.company.cargoDocs.exceptions.customExceptions.userExceptions.ResourceCannotRemoveActiveUserException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -58,6 +60,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceFileTooLargeException.class)
     public ResponseEntity<Map<String, String>> handleFileTooLarge(
             ResourceFileTooLargeException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceInactiveUserLoginNotAllowedException.class)
+    public ResponseEntity<Map<String, String>> handleInactiveUserLoginNotAllowed(
+            ResourceInactiveUserLoginNotAllowedException exception) {
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(ResourceCannotRemoveActiveUserException.class)
+    public ResponseEntity<Map<String, String>> handleCannotRemoveActiveUser(
+            ResourceCannotRemoveActiveUserException exception) {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", exception.getMessage()));

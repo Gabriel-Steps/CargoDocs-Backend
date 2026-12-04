@@ -4,6 +4,8 @@ import com.company.cargoDocs.models.enums.DocumentType;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -39,6 +41,9 @@ public class Document {
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "document")
+    private List<DocumentVersion> versions = new ArrayList<>();
 
     public Document() { }
 
@@ -127,5 +132,10 @@ public class Document {
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public void updateFile(String newStoredFileName){
+        this.fileName = newStoredFileName;
+        this.filePath = newStoredFileName;
     }
 }

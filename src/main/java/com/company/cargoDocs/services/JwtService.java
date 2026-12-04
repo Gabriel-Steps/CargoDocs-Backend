@@ -26,7 +26,7 @@ public class JwtService {
         String role = user.getRole().name();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("todolist-api")
+                .issuer("cargoDocs-api")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(3600))
                 .subject(user.getEmail())

@@ -1,9 +1,9 @@
 package com.company.cargoDocs.controllers;
 
 import com.company.cargoDocs.dtos.ResponseApiDto;
-import com.company.cargoDocs.dtos.userDtos.CreateUserDto;
-import com.company.cargoDocs.dtos.userDtos.AccessResponseDto;
-import com.company.cargoDocs.dtos.userDtos.LoginUserDto;
+import com.company.cargoDocs.dtos.userDtos.request.CreateUserDto;
+import com.company.cargoDocs.dtos.userDtos.response.AccessResponseDto;
+import com.company.cargoDocs.dtos.userDtos.request.LoginUserDto;
 import com.company.cargoDocs.services.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth/")
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService service;

@@ -1,14 +1,18 @@
 package com.company.cargoDocs.services.storage;
 
+import com.company.cargoDocs.exceptions.customExceptions.ResourceNotFoundException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceEmptyFileException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceFileTooLargeException;
 import com.company.cargoDocs.exceptions.customExceptions.storageExceptions.ResourceInvalidFileTypeException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,6 +80,21 @@ public class LocalFileStorageService implements FileStorageService{
     public void delete(String storedFilename) throws IOException {
         Path destination = storagePath.resolve(storedFilename);
         Files.deleteIfExists(destination);
+    }
+
+    @Override
+    public Resource load(String storedFileName) throws MalformedURLException {
+        Path filePath = storagePath.resolve(storedFileName);
+
+        Resource resource = new UrlResource(filePath.toUri());
+
+        if(!resource.exists() || !resource.isReadable()) {
+            throw new ResourceNotFoundException(
+                    "Arquivo não encontrado no armazenamento."
+            );
+        }
+
+        return resource;
     }
 
     private boolean isPdf(byte[] fileBytes) {
